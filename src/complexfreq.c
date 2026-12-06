@@ -96,7 +96,7 @@ void complexfreq(double **cop,ITG *nk,ITG **konp,ITG **ipkonp,char **lakonp,ITG 
     theta,*vini=NULL,*vr=NULL,*vi=NULL,*stnr=NULL,*stni=NULL,*vmax=NULL,
     *stnmax=NULL,*cstr=NULL,*sti=*stip,time0=0.0,time=0.0,zero=0.0,
     *springarea=NULL,*eenmax=NULL,*aa=NULL,*bb=NULL,*xx=NULL,
-    *eiga=NULL,*eigb=NULL,*eigxx=NULL,*temp=NULL,*coefmpcnew=NULL,xreal,
+    *eiga=NULL,*eigb=NULL,*eigxx=NULL,*coefmpcnew=NULL,xreal,
     ximag,t[3],*vt=NULL,*t1t=NULL,*stnt=NULL,*eent=NULL,*fnt=NULL,*enernt=NULL,
     *stxt=NULL,pi,ctl,stl,*cot=NULL,*qfnt=NULL,vreal,vimag,constant,stnreal,
     stnimag,freq,*emnt=NULL,*shcon=NULL,*eig=NULL,*clearini=NULL,
@@ -615,19 +615,12 @@ void complexfreq(double **cop,ITG *nk,ITG **konp,ITG **ipkonp,char **lakonp,ITG 
 
     nevcomplex=mei[0];
 
-    NNEW(aa,double,4*nev*nev);
-    NNEW(bb,double,4*nev*nev);
-    NNEW(xx,double,4*nev*nevcomplex);
-    NNEW(temp,double,4*nev*nev);
-    NNEW(eiga,double,2*nev);
-    NNEW(eigb,double,2*nev);
+    NNEW(xx,double,2*nev*nevcomplex);
     NNEW(eigxx,double,2*nevcomplex);
-    NNEW(iter,ITG,nev);
 
-    FORTRAN(coriolissolve,(cc,&nev,aa,bb,xx,eiga,eigb,eigxx,
-			   iter,d,temp,&nevcomplex));
+    FORTRAN(coriolissolve,(cc,&nev,xx,eigxx,d,&nevcomplex));
       
-    SFREE(aa);SFREE(bb);SFREE(temp);SFREE(eiga);SFREE(eigb);SFREE(iter);SFREE(cc);
+    SFREE(cc);
 
   }else{
 
