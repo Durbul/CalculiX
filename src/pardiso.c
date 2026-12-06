@@ -297,13 +297,43 @@ void pardiso_factor(double *ad, double *au, double *adb, double *aub,
     }
   }
 
+  /* out-of-core (OOC) mode: disabled by default, enabled by setting
+     the environment variable CCX_PARDISO_OOC (to any value except
+     "0"); iparm[59]=1 makes PARDISO keep the factors in core if they
+     fit within MKL_PARDISO_OOC_MAX_CORE_SIZE and store them on disk
+     otherwise. MKL_PARDISO_OOC_MAX_CORE_SIZE, MKL_PARDISO_OOC_MAX_SWAP_SIZE
+     and MKL_PARDISO_OOC_PATH are read by MKL itself and have to be set
+     by the user if the MKL defaults are not appropriate.
+     Since iparm[0]=0 makes PARDISO overwrite all of iparm with its
+     defaults, the defaults for this mtype are obtained from pardisoinit
+     and iparm[0]=1 is set so that iparm[59] is honored */
+
+  env=getenv("CCX_PARDISO_OOC");
+  if((env)&&(env[0]!='\0')&&!((env[0]=='0')&&(env[1]=='\0'))){
+    FORTRAN(pardisoinit,(pt,&mtype,iparm));
+    iparm[0]=1;
+    iparm[59]=1;
+    printf(" PARDISO out-of-core mode enabled (iparm[59]=1)\n\n");
+  }
+
 /* next line is for the simulateous use of PARDISO and PaStiX */
 
   mkl_domain_set_num_threads(mthread_mkl,MKL_DOMAIN_PARDISO);
-  
+
   FORTRAN(pardiso,(pt,&maxfct,&mnum,&mtype,&phase,neq,aupardiso,
 		   pointers,icolpardiso,perm,&nrhs,iparm,&msglvl,
                    b,x,&error));
+
+  if(error!=0){
+    printf(" *ERROR in pardiso_factor: PARDISO returned error %" ITGFORMAT "\n",
+	   error);
+    if((error<=-9)&&(error>=-11)){
+      printf("        (out-of-core related; check CCX_PARDISO_OOC,\n");
+      printf("        MKL_PARDISO_OOC_PATH, MKL_PARDISO_OOC_MAX_CORE_SIZE\n");
+      printf("        and MKL_PARDISO_OOC_MAX_SWAP_SIZE)\n");
+    }
+    FORTRAN(stop,());
+  }
 
   return;
 }
@@ -341,6 +371,12 @@ void pardiso_solve(double *b, ITG *neq,ITG *symmetryflag,ITG *inputformat,
   FORTRAN(pardiso,(pt,&maxfct,&mnum,&mtype,&phase,neq,aupardiso,
 		   pointers,icolpardiso,perm,nrhs,iparm,&msglvl,
                    b,x,&error));
+
+  if(error!=0){
+    printf(" *ERROR in pardiso_solve: PARDISO returned error %" ITGFORMAT "\n",
+	   error);
+    FORTRAN(stop,());
+  }
 
   for(i=0;i<*nrhs**neq;i++){b[i]=x[i];}
   SFREE(x);
