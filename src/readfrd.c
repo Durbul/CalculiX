@@ -113,8 +113,6 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
   static float *value=NULL;
   static double *dvalue=NULL;
 
-  char **dat, **compName;
-  int          *menu, *ictype, *icind1, *icind2, *iexist; 
 
   int anz_p=-1;
   char **pheader=NULL;
@@ -930,48 +928,9 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
         }
         else if(flag == -6)
         {
-          length= strsplt( rec_str, ' ', &dat);
-          ipuf=atoi(dat[2]);
-          if ( (compName = (char **)malloc( ipuf * sizeof(char *))) == NULL )
-            printf("\n\n ERROR: malloc failure\n\n" );
-          for(i=0; i<ipuf; i++)
-	  {
-            if ( (compName[i] = (char *)malloc( MAX_LINE_LENGTH * sizeof(char))) == NULL )
-               printf("\n\n ERROR: malloc failed\n\n" );
-	  }
-          for (i=0; i<ipuf; i++) strcpy(compName[i], lcase[anz->l].compName[ atoi(dat[i+3])-1 ]);
-          for (i=0; i<ipuf; i++) strcpy(lcase[anz->l].compName[i],compName[i]);
-          if ( (menu = (int *)malloc( ipuf * sizeof(int))) == NULL )
-            printf("\n\n ERROR: malloc failure\n\n" );
-          if ( (ictype = (int *)malloc( ipuf * sizeof(int))) == NULL )
-            printf("\n\n ERROR: malloc failure\n\n" );
-          if ( (icind1 = (int *)malloc( ipuf * sizeof(int))) == NULL )
-            printf("\n\n ERROR: malloc failure\n\n" );
-          if ( (icind2 = (int *)malloc( ipuf * sizeof(int))) == NULL )
-            printf("\n\n ERROR: malloc failure\n\n" );
-          if ( (iexist = (int *)malloc( ipuf * sizeof(int))) == NULL )
-            printf("\n\n ERROR: malloc failure\n\n" );
-          for (i=0; i<ipuf; i++) menu[i] = lcase[anz->l].menu[atoi(dat[i+3])-1];
-          for (i=0; i<ipuf; i++) lcase[anz->l].menu[i] =menu[i];
-          for (i=0; i<ipuf; i++) ictype[i] = lcase[anz->l].ictype[atoi(dat[i+3])-1];
-          for (i=0; i<ipuf; i++) lcase[anz->l].ictype[i] =ictype[i];
-          for (i=0; i<ipuf; i++) icind1[i] = lcase[anz->l].icind1[atoi(dat[i+3])-1];
-          for (i=0; i<ipuf; i++) lcase[anz->l].icind1[i] =icind1[i];
-          for (i=0; i<ipuf; i++) icind2[i] = lcase[anz->l].icind2[atoi(dat[i+3])-1];
-          for (i=0; i<ipuf; i++) lcase[anz->l].icind2[i] =icind2[i];
-          for (i=0; i<ipuf; i++) iexist[i] = lcase[anz->l].iexist[atoi(dat[i+3])-1];
-          for (i=0; i<ipuf; i++) lcase[anz->l].iexist[i] =iexist[i];
-	  
-          for(i=0; i<length; i++) SFREE(dat[i]);
-          SFREE(dat); 
-	  
-          for(i=0; i<ipuf; i++) SFREE(compName[i]);
-          SFREE(compName); 
-          SFREE(menu); 
-          SFREE(ictype); 
-          SFREE(icind1); 
-          SFREE(icind2); 
-          SFREE(iexist); 
+          /* -6 component-reorder record: it only permutes the per-component
+             display metadata (compName/menu/ictype/icind1/icind2/iexist), which
+             ccx never writes and never reads back. */
 	}
       }while(flag!=-3);
 
