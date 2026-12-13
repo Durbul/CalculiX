@@ -236,6 +236,15 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
 	    printf("         mesh not recognized; cgx element type=%" ITGFORMAT "\n",kontyp[i]);
 	    continue;
 	}
+	/* skipping elements with out-of-range node numbers */
+	for(j=0;j<numnodes;j++){
+	    if((elem[i].nod[j]<1)||(elem[i].nod[j]>nktet)) break;
+	}
+	if(j<numnodes){
+	    printf(" *WARNING in getglobalresults.c: element %d references\n",elem[i].nr);
+	    printf("         out-of-range node %d; element skipped\n",elem[i].nod[j]);
+	    continue;
+	}
 	for(j=0;j<numnodes;j++){
 	    kon[indexe++]=elem[i].nod[j];
 	}
