@@ -423,7 +423,7 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
           length=fread((int *)&elem[anz->e].group,sizeof(int),1,handle);
           length=fread((int *)&elem[anz->e].mat,sizeof(int),1,handle);
 	  elem[anz->e].attr = 0;
-          anz->etype[elem[anz->e].type]++;
+          ipuf=0;
           if (elem[anz->e].nr >  anz->emax)  anz->emax=elem[anz->e].nr;
           if (elem[anz->e].nr <  anz->emin)  anz->emin=elem[anz->e].nr;
           if (elem[anz->e].type == 1)      ipuf = 8;   /* HEXA8  */
@@ -439,6 +439,11 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
           else if (elem[anz->e].type == 11) ipuf = 2;  /* BEAM2   */
           else if (elem[anz->e].type == 12) ipuf = 3;  /* BEAM3   */
 	  //printf("el:%d t:%d g:%d m:%d n:%d\n", elem[anz->e].nr, elem[anz->e].type,elem[anz->e].group,elem[anz->e].mat, ipuf);
+          if (ipuf==0)
+          {
+            printf (" element:%d is from unknown type:%d\n", elem[anz->e].nr, elem[anz->e].type);
+          }
+          else anz->etype[elem[anz->e].type]++;
           length=fread((int *)elem[anz->e].nod,sizeof(int),ipuf,handle);
 	  //for(j=0;j<ipuf; j++) printf(" %d",elem[anz->e].nod[j]); printf("\n"); 
         }
