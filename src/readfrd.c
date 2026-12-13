@@ -656,10 +656,14 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
             {
               length=fread((int *)&nodenr,sizeof(int),1,handle);
               length=fread((float *)value,sizeof(float),lcase[anz->l].ncomps,handle);
-	      // printf("n:%d N:%d ",n+1, nodenr); 
-              for(i=0; i<lcase[anz->l].ncomps; i++)
+	      // printf("n:%d N:%d ",n+1, nodenr);
+              if((nodenr<0)||(nodenr>anz->nmax))
               {
-	        // printf(" %f",value[i]); 
+                if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
+              }
+              else for(i=0; i<lcase[anz->l].ncomps; i++)
+              {
+	        // printf(" %f",value[i]);
                 lcase[anz->l].dat[i][nodenr]= value[i];
               }
               // printf("\n");
@@ -673,10 +677,14 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
             {
               length=fread((int *)&nodenr,sizeof(int),1,handle);
               length=fread((double *)dvalue,sizeof(double),lcase[anz->l].ncomps,handle);
-	      // printf("n:%d N:%d ",n+1, nodenr); 
-              for(i=0; i<lcase[anz->l].ncomps; i++)
+	      // printf("n:%d N:%d ",n+1, nodenr);
+              if((nodenr<0)||(nodenr>anz->nmax))
               {
-	        // printf(" %f",dvalue[i]); 
+                if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
+              }
+              else for(i=0; i<lcase[anz->l].ncomps; i++)
+              {
+	        // printf(" %f",dvalue[i]);
                 lcase[anz->l].dat[i][nodenr]= dvalue[i];
               }
               // printf("\n");
@@ -715,9 +723,10 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
 	  {
             nod_1st_block++;
             if (format_flag) nodenr = stoi(rec_str,4,13); else nodenr = stoi(rec_str,4,8); 
-            if (nodenr>anz->nmax)
+            if ((nodenr<0)||(nodenr>anz->nmax))
             {
-              if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset higher than in geometry allocated:%d\n", nodenr, anz->nmax); }
+              if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
+              nodenr=0; i=0;
             }
             else if ( lcase[anz->l].irtype == 1 )
     	    {
@@ -1042,9 +1051,9 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
         {
           if (!format_flag) nodenr = stoi(rec_str,4,8);
           else              nodenr = stoi(rec_str,4,13);
-          if (nodenr>anz->nmax)
+          if ((nodenr<0)||(nodenr>anz->nmax))
           {
-            if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset higher than in geometry allocated:%d\n", nodenr, anz->nmax); }
+            if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
           }
           else if (!format_flag) 
           {
@@ -1163,9 +1172,9 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
         {
           if (!format_flag) nodenr = stoi(rec_str,4,8);
           else              nodenr = stoi(rec_str,4,13);
-          if (nodenr>anz->nmax)
+          if ((nodenr<0)||(nodenr>anz->nmax))
           {
-            if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset higher than in geometry allocated:%d\n", nodenr, anz->nmax); }
+            if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
           }
           else
           {
@@ -1275,9 +1284,9 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
         {
           if (!format_flag) nodenr = stoi(rec_str,4,8);
           else              nodenr = stoi(rec_str,4,13);
-          if (nodenr>anz->nmax)
+          if ((nodenr<0)||(nodenr>anz->nmax))
           {
-            if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset higher than in geometry allocated:%d\n", nodenr, anz->nmax); }
+            if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
           }
           else if (!format_flag) 
           {
@@ -1484,9 +1493,13 @@ int readfrdblock(int lc, Summen *anz,   Nodes     *node, Datasets *lcase )
             length=fread((int *)&nodenr,sizeof(int),1,handle);
             length=fread((float *)value,sizeof(float),lcase[lc].ncomps,handle);
   	  // printf("N:%d ",nodenr);
-            for(i=0; i<lcase[lc].ncomps; i++)
+            if((nodenr<0)||(nodenr>anz->nmax))
             {
-  	    // printf(" %f",value[i]); 
+              if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
+            }
+            else for(i=0; i<lcase[lc].ncomps; i++)
+            {
+  	    // printf(" %f",value[i]);
               lcase[lc].dat[i][nodenr]= value[i];
             }
   	  // printf("\n");
@@ -1501,9 +1514,13 @@ int readfrdblock(int lc, Summen *anz,   Nodes     *node, Datasets *lcase )
             length=fread((int *)&nodenr,sizeof(int),1,handle);
             length=fread((double *)dvalue,sizeof(double),lcase[lc].ncomps,handle);
   	  // printf("N:%d ",nodenr);
-            for(i=0; i<lcase[lc].ncomps; i++)
+            if((nodenr<0)||(nodenr>anz->nmax))
             {
-  	    // printf(" %f",dvalue[i]); 
+              if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
+            }
+            else for(i=0; i<lcase[lc].ncomps; i++)
+            {
+  	    // printf(" %f",dvalue[i]);
               lcase[lc].dat[i][nodenr]= dvalue[i];
             }
   	  // printf("\n");
@@ -1515,9 +1532,10 @@ int readfrdblock(int lc, Summen *anz,   Nodes     *node, Datasets *lcase )
       else if(flag == -1)
       {
         if (format_flag) nodenr = stoi(rec_str,4,13); else nodenr = stoi(rec_str,4,8); 
-        if (nodenr>anz->nmax)
+        if ((nodenr<0)||(nodenr>anz->nmax))
         {
-          if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset higher than in geometry allocated:%d\n", nodenr, anz->nmax); }
+          if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
+          nodenr=0; i=0;
         }
         else if ( lcase[lc].irtype == 1 )
 	{
@@ -1775,9 +1793,9 @@ int readOneNode( int lc, Summen *anz, Datasets *lcase, int nodenr, double **vptr
       if (lcase[lc].format_flag) inodenr = stoi(rec_str,4,13); else inodenr = stoi(rec_str,4,8);
       nod_data++; 
       //printf("node:%d %d at pos:%d ir:%d\n", inodenr,nodenr, nod_data, lcase[lc].irtype);
-      if (inodenr>anz->nmax)
+      if ((inodenr<0)||(inodenr>anz->nmax))
       {
-        if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset higher than in geometry allocated:%d\n", inodenr, anz->nmax); }
+        if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", inodenr, anz->nmax); }
       }
       else if (( inodenr==nodenr)&&(lcase[lc].irtype == 1 ))
       {
