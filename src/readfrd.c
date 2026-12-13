@@ -253,6 +253,12 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
         if (flag == -3) break;
         if (!format_flag) node[anz->n].nr = stoi(rec_str,4,8);
         else              node[anz->n].nr = stoi(rec_str,4,13);
+        if (node[anz->n].nr<0)
+        {
+          if (!errFlag) { errFlag=1; printf("WARNING: node block contains out-of-range node number %d - skipped\n", node[anz->n].nr); }
+          anz->n--;
+          continue;
+        }
         if (node[anz->n].nr>=node_field_size)
 	{
           if(node[anz->n].nr<MAX_INTEGER/2) node_field_size=node[anz->n].nr*2+1; else node_field_size=MAX_INTEGER-2;
@@ -309,6 +315,14 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
         anz->n++;
         length=fread((int *)&node[anz->n].nr,sizeof(int),1,handle);
 	//printf("n:%d\n", node[anz->n].nr);
+        if (node[anz->n].nr<0)
+        {
+          if (!errFlag) { errFlag=1; printf("WARNING: node block contains out-of-range node number %d - skipped\n", node[anz->n].nr); }
+          if (format_flag==2) fseeko(handle,3*sizeof(float),SEEK_CUR);
+          else                fseeko(handle,3*sizeof(double),SEEK_CUR);
+          anz->n--;
+          continue;
+        }
         if (node[anz->n].nr>=node_field_size)
 	{
           if(node[anz->n].nr<MAX_INTEGER/2) node_field_size=node[anz->n].nr*2+1; else node_field_size=MAX_INTEGER-2;
