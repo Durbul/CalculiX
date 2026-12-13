@@ -170,6 +170,17 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
 	    printf("          mesh not recognized; cgx element type=%" ITGFORMAT "\n",kontyp[i]);
 	    continue;
 	}
+	/* skipping elements with out-of-range node numbers */
+	for(j=0;j<numnodes;j++){
+	    if((elem[i].nod[j]<1)||(elem[i].nod[j]>nktet)) break;
+	}
+	if(j<numnodes){
+	    printf(" *WARNING in getuncrackedresults.c: element %d references\n",elem[i].nr);
+	    printf("          out-of-range node %d; element skipped\n",elem[i].nod[j]);
+	    /* no valid type: no tets are generated for this element */
+	    kontyp[i]=0;
+	    continue;
+	}
 	for(j=0;j<numnodes;j++){
 	    kon[indexe++]=elem[i].nod[j];
 	}
