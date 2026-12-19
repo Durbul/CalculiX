@@ -49,7 +49,8 @@
      &     s1xs2(3),s6xs1(3),dlambda,ddlambda,dlambda2(2),ddlambda2(2),
      &     h,dh,h2(2),dh2(2,2),dk,dm,det,dlambda6(2),ddlambda6(2),
      &     h6(2),dh6(2,2),dlambdar(3),ddlambdar(3),hr(3),dhr(3,3),
-     &     a(3,3),b(3,3),a1(3),da2(3),t(6,6),dum(6,6),dum1,ya(3,3,3,3)
+     &     a(3,3),b(3,3),a1(3),da2(3),t(6,6),dum(6,6),dum1,ya(3,3,3,3),
+     &     depl(3)
 !     
       kal=reshape((/1,1,2,2,3,3,1,2,1,3,2,3/),(/2,6/))
 !     
@@ -338,6 +339,12 @@ c      write(*,*) 'mohrcoulomb ',iel,iint,iregion
           sc(i)=0.d0
         enddo
 !     
+!     plastic strain increment in principal axes
+!     
+        do i=1,3
+          depl(i)=dlambda*b1(i)
+        enddo
+!     
         if(icmd.ne.3) then
 !     
 !     calculate the tangent stiffness matrix
@@ -438,6 +445,12 @@ c      write(*,*) 'mohrcoulomb ',iel,iint,iregion
         enddo
         do i=4,6
           sc(i)=0.d0
+        enddo
+!     
+!     plastic strain increment in principal axes
+!     
+        do i=1,3
+          depl(i)=dlambda2(1)*b1(i)+dlambda2(2)*b2(i)
         enddo
 !     
         if(icmd.ne.3) then
@@ -560,6 +573,12 @@ c      write(*,*) 'mohrcoulomb ',iel,iint,iregion
         enddo
         do i=4,6
           sc(i)=0.d0
+        enddo
+!     
+!     plastic strain increment in principal axes
+!     
+        do i=1,3
+          depl(i)=dlambda6(1)*b1(i)+dlambda6(2)*b6(i)
         enddo
 !     
         if(icmd.ne.3) then
@@ -718,6 +737,13 @@ c      write(*,*) 'mohrcoulomb ',iel,iint,iregion
         enddo
         do i=4,6
           sc(i)=0.d0
+        enddo
+!     
+!     plastic strain increment in principal axes
+!     
+        do i=1,3
+          depl(i)=dlambdar(1)*b1(i)+dlambdar(2)*b2(i)
+     &         +dlambdar(3)*b6(i)
         enddo
 !     
         if(icmd.ne.3) then
@@ -949,6 +975,15 @@ c              dsde(i,j)=dsde(i,j)+t(i,k)*dum(k,j)
         stiff(20)=(dsde(5,6)+dsde(6,5))/2.d0
         stiff(21)=dsde(6,6)
       endif
+!     
+!     transforming the plastic strain increment into the global
+!     system and adding it to the plastic strain
+!     
+      do i=1,6
+        do j=1,3
+          epl(i)=epl(i)+t(j,i)*depl(j)
+        enddo
+      enddo
 !     
 !     updating the plastic fields
 !     
