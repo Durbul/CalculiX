@@ -300,6 +300,7 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
           node[node[anz->n].nr].nz); 
 #endif
         } 
+        else anz->n--; /* do not count duplicate nodes */
        } while(flag != -3);
       }
 
@@ -352,7 +353,7 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
             node[node[anz->n].nr].ny = value[1];
             node[node[anz->n].nr].nz = value[2];
           }
-          else fseeko(handle, 3*sizeof(float), SEEK_CUR);
+          else anz->n--; /* do not count duplicate nodes */
 	}
         else
 	{
@@ -361,7 +362,11 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
             length=fread((double *)&node[node[anz->n].nr].nx,sizeof(double),3,handle);
             node[node[anz->n].nr].indx=anz->n;
           }
-          else fseeko(handle, 3*sizeof(double), SEEK_CUR);
+          else
+          {
+            fseeko(handle, 3*sizeof(double), SEEK_CUR);
+            anz->n--; /* do not count duplicate nodes */
+          }
 	}
         if (node[anz->n].nr >  anz->nmax)  anz->nmax=node[anz->n].nr;
         if (node[anz->n].nr <  anz->nmin)  anz->nmin=node[anz->n].nr;
