@@ -792,11 +792,11 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
           /* in case the data should be read directly and not on demand */
 	  if((!offset)&&(lcase[anz->l].ncomps>0)&&(lcase[anz->l].dat[0]!=NULL))
           {
-            do
+            while((j<6)&&(i<lcase[anz->l].ncomps))
             {
               lcase[anz->l].dat[i][nodenr]= stof(&rec_str[n+j*12], 1, 12);
               i++;j++;
-            }while((j<6)&&(i<lcase[anz->l].ncomps));
+            }
 	  }
         }
         else if (flag == -4)
@@ -1553,11 +1553,11 @@ int readfrdblock(int lc, Summen *anz,   Nodes     *node, Datasets *lcase )
         if (!format_flag) n=8;
         else n=13;
         j=0;
-        do
+        while((j<6)&&(i<lcase[lc].ncomps))
         {
           lcase[lc].dat[i][nodenr]= stof(&rec_str[n+j*12], 1, 12);
           i++;j++;
-        }while((j<6)&&(i<lcase[lc].ncomps));
+        }
       }
     }while(flag!=-3);
 
