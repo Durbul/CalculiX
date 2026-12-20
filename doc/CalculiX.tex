@@ -31982,6 +31982,12 @@ and \texttt{@CALCULIXBEHAVIOURS\_CHABOCHE@2} to create two
 distinct materials (with distinct material properties) which will call
 the same external behaviour.
 
+Since loading a shared library executes the code it contains, this feature
+has to be enabled explicitly by setting the environment variable
+CCX\_ALLOW\_EXTERNAL\_BEHAVIOURS to 1. Otherwise, CalculiX stops with an
+error message if a material name starts with \texttt{@}. The base name of
+the library must not contain a path and is limited to 72 characters.
+
 \subsubsection{ABAQUS umat routines}
 
 There are two interfaces to include ABAQUS umat routines: umat\_abaqus is meant
@@ -32086,6 +32092,13 @@ use the material names \texttt{@ABAQUS\_ABAQUSBEHAVIOURS\_CHABOCHE@1}
 and \texttt{@ABAQUS\_ABAQUSBEHAVIOURS\_CHABOCHE@2} to create to
 distinct materials (with distinct material properties) which will call
 the same external behaviour.
+
+Since loading a shared library executes the code it contains, this feature
+has to be enabled explicitly by setting the environment variable
+CCX\_ALLOW\_EXTERNAL\_BEHAVIOURS to 1. Otherwise, CalculiX stops with an
+error message if a material name starts with \texttt{@}. Only enable it for
+input decks you trust. The base name of the library must not contain a path
+and is limited to 72 characters.
 
 \subsection{\label{thuser}User-defined thermal material laws.}
 
