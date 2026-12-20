@@ -1399,7 +1399,7 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
 /* return -1 if failure */
 int readfrdblock(int lc, Summen *anz,   Nodes     *node, Datasets *lcase )
 {
-  register int i,j, n;
+  register int i=0,j, n;
   int  length, flag, format_flag, nodenr=0, ncomps;
   int  nod_data=0, maxcomps=0;
   int  errFlag=0;
