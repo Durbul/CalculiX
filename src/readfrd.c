@@ -750,7 +750,7 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
               if (!errFlag) { errFlag=1; printf("WARNING: found node:%d in Dataset outside the allocated geometry range [0,%d] - skipped\n", nodenr, anz->nmax); }
               nodenr=0; i=0;
             }
-            else if ( lcase[anz->l].irtype == 1 )
+            else if (( lcase[anz->l].irtype == 1 )&&(lcase[anz->l].ncomps>0)&&(lcase[anz->l].dat[0]!=NULL))
     	    {
               if(maxcomps==6)
               {
@@ -790,7 +790,7 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
           j=0;
 
           /* in case the data should be read directly and not on demand */
-	  if(!offset)
+	  if((!offset)&&(lcase[anz->l].ncomps>0)&&(lcase[anz->l].dat[0]!=NULL))
           {
             do
             {
@@ -834,7 +834,7 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
             printf("\n\n ERROR: malloc failure\n\n" );
           if ( (lcase[anz->l].iexist = (int *)malloc( lcase[anz->l].ncomps * sizeof(int))) == NULL )
             printf("\n\n ERROR: malloc failure\n\n" );
-          if ( (lcase[anz->l].dat = (CGXFLOAT **)malloc( (lcase[anz->l].ncomps) * sizeof(CGXFLOAT *))) == NULL )
+          if ( (lcase[anz->l].dat = (CGXFLOAT **)calloc( lcase[anz->l].ncomps, sizeof(CGXFLOAT *))) == NULL )
             printf("\n\n ERROR: malloc failure\n\n" );
   printf(" gen lc[%d] ncomps:%d\n",anz->l,lcase[anz->l].ncomps);
           for(i=0; i<(lcase[anz->l].ncomps); i++)
@@ -940,7 +940,7 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
       }while(flag!=-3);
 
       /* in case the data should be read directly and not on demand */
-      if(!offset)
+      if((!offset)&&(lcase[anz->l].ncomps>0)&&(lcase[anz->l].dat[0]!=NULL))
       {
        for(j=0; j<anz->n; j++)
        {
