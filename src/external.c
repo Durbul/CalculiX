@@ -123,6 +123,11 @@ static void treatExternalBehaviour(const char *n,
   size_t *nrf;
   // full library name
   const size_t s = strlen(l);
+  // prefix (3), longest extension (4) and terminating null character
+  check(s+8<=sizeof(b),n,"library name too long");
+  // the library must be found by the search path of the loader
+  check((strpbrk(l,"/\\")==NULL)&&(strstr(l,"..")==NULL),n,
+	"library name must not contain a path");
   memcpy(b+3,l,s);
 #if (! defined _WIN32) && (! defined __CYGWIN__)
   b[3+s] = '.';
@@ -247,6 +252,11 @@ void calculix_registerExternalBehaviour(const char* n) {
   if(*n!='@'){
     return;
   }
+  // loading a library executes its code: only if the user agreed explicitly
+  const char * a = getenv("CCX_ALLOW_EXTERNAL_BEHAVIOURS");
+  check((a!=NULL)&&(strcmp(a,"1")==0),n,
+	"loading external behaviours is disabled, "
+	"set CCX_ALLOW_EXTERNAL_BEHAVIOURS=1 to enable it");
   if((s>=10)&&(strncmp(c,"ABAQUSNL_",9)==0)){
     i = CALCULIX_ABAQUSNL_INTERFACE;
     c += 9;
