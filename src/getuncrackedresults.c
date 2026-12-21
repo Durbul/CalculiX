@@ -45,7 +45,7 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
       *nnx=NULL,*nny=NULL,*nnz=NULL,*kon=NULL,*ipkon=NULL,*kontyp=NULL,
       *iparent=NULL,ifreefa=1,kflag=2,ne,netet,numnodes,nkon,
       indexe,istep,loadcase,nfaces,netet_,nktet=0,nfield,j,nodes[4],i,
-      read_mode=0,nodenr,*integerglob=NULL,*ielemnr=NULL,istep_global,
+      read_mode=0,nodenr,*integerglob=NULL,*ielemnr=NULL,istep_global=0,
       ioffset;
     
     ITG i1[24]={3,7,8,6,4,3,8,1,3,8,5,6,3,5,8,1,2,3,5,6,2,5,3,1};
@@ -384,7 +384,9 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
     
       /* 2. reading the data */
     
-      if(loadcase>-1){
+      if((loadcase>-1)&&((istep_global<1)||(istep_global>anz[0].l))){
+	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has invalid step number %" ITGFORMAT "; dataset skipped\n",i+1,istep_global);
+      }else if(loadcase>-1){
 	*nstep=max(*nstep,istep_global);
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	  {
@@ -426,7 +428,9 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
     
       /* 2. reading the data */
     
-      if(loadcase>-1){
+      if((loadcase>-1)&&((istep_global<1)||(istep_global>anz[0].l))){
+	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has invalid step number %" ITGFORMAT "; dataset skipped\n",i+1,istep_global);
+      }else if(loadcase>-1){
 	*nstep=max(*nstep,istep_global);
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	  {
@@ -469,7 +473,9 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
     
       /* 2. reading the data */
     
-      if(loadcase>-1){
+      if((loadcase>-1)&&((istep_global<1)||(istep_global>anz[0].l))){
+	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has invalid step number %" ITGFORMAT "; dataset skipped\n",i+1,istep_global);
+      }else if(loadcase>-1){
 	*nstep=max(*nstep,istep_global);
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	  {
@@ -515,7 +521,9 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
     
       /* 2. reading the data */
     
-      if(loadcase>-1){
+      if((loadcase>-1)&&((istep_global<1)||(istep_global>anz[0].l))){
+	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has invalid step number %" ITGFORMAT "; dataset skipped\n",i+1,istep_global);
+      }else if(loadcase>-1){
 	*nstep=max(*nstep,istep_global);
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	  {
