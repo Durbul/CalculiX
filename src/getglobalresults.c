@@ -504,7 +504,9 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
     
     /* 2. reading the data */
     
-    if(loadcase>-1){
+    if((loadcase>-1)&&(lcase[loadcase].ncomps<3)){
+	printf(" *WARNING in getglobalresults.c: dataset %" ITGFORMAT " has too few components; dataset skipped\n",loadcase+1);
+    }else if(loadcase>-1){
 //	if( readfrdblock(loadcase, anz, node, lcase )==-1) 
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	{
@@ -551,7 +553,9 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
     
     /* 2. reading the data */
     
-    if(loadcase>-1){
+    if((loadcase>-1)&&(lcase[loadcase].ncomps<6)){
+	printf(" *WARNING in getglobalresults.c: dataset %" ITGFORMAT " has too few components; dataset skipped\n",loadcase+1);
+    }else if(loadcase>-1){
 //	if( readfrdblock(loadcase, anz, node, lcase )==-1) 
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	{
@@ -601,7 +605,9 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
     
     /* 2. reading the data */
     
-    if(loadcase>-1){
+    if((loadcase>-1)&&(lcase[loadcase].ncomps<3)){
+	printf(" *WARNING in getglobalresults.c: dataset %" ITGFORMAT " has too few components; dataset skipped\n",loadcase+1);
+    }else if(loadcase>-1){
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	{
 	    printf(" *ERROR in getglobalresults: Could not read data for Dataset:%" ITGFORMAT "\n", i+1); 
