@@ -887,6 +887,13 @@ int readfrd( char *datin, Summen *anz, Nodes **nptr, Elements **eptr, Datasets *
           if(nentities==lcase[anz->l].ncomps)
 	  {
             lcase[anz->l].ncomps=ncomps;
+            if(lcase[anz->l].ncomps<1)
+            {
+              printf(" ERROR: Dataset with no readable components - skipped\n");
+              freeDatasets(lcase,anz->l);
+              anz->l--;
+              goto next;
+            }
             if(lcase[anz->l].ncomps<6) maxcomps=lcase[anz->l].ncomps;
             else maxcomps=6;
 
