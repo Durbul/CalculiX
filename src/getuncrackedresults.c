@@ -141,6 +141,15 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
 	printf(" *ERROR in getuncrackedresults: there are either no nodes or\n no elements or neither nodes nor elements in the master frd-file\n");
 	FORTRAN(stop,());
     }
+
+    /* checking that the sizes of the element fields (the largest are
+       inodfa and planfa with 16*22*ne entries) fit into a 32-bit ITG */
+
+    if((sizeof(ITG)==4)&&(352.*ne>MAX_INTEGER)){
+      printf(" *ERROR in getuncrackedresults: the master frd-file is too large\n");
+      printf("        It looks like you may need the i8 (integer*8) version of CalculiX\n");
+      FORTRAN(stop,());
+    }
     
     /* storing the topology */
     
@@ -358,7 +367,15 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
        STRESS (6 variables) and FORC (3 variables), if present */
 
     /* anz[0].l is the number of load cases in the frd-file */
-    
+
+    /* checking that the size of field fits into a 32-bit ITG */
+
+    if((sizeof(ITG)==4)&&(13.*nktet*anz[0].l>MAX_INTEGER)){
+      printf(" *ERROR in getuncrackedresults: the master frd-file is too large\n");
+      printf("        It looks like you may need the i8 (integer*8) version of CalculiX\n");
+      FORTRAN(stop,());
+    }
+
     NNEW(field,double,13*nktet*anz[0].l);
     
     /* reading the temperatures */
@@ -571,6 +588,15 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
     memcpy(&integerglob[2*ne+7*netet+5],&kon[0],sizeof(ITG)*nkon);
     memcpy(&integerglob[nkon+2*ne+7*netet+5],&iparent[0],sizeof(ITG)*netet);
     memcpy(&integerglob[nkon+2*ne+8*netet+5],&ielemnr[0],sizeof(ITG)*ne);
+    
+    /* checking that the size of doubleglob fits into a 32-bit ITG */
+
+    if((sizeof(ITG)==4)&&
+       (13.*(*nstep)*nktet+3.*nktet+4.*nfaces+6.*netet>MAX_INTEGER)){
+      printf(" *ERROR in getuncrackedresults: the master frd-file is too large\n");
+      printf("        It looks like you may need the i8 (integer*8) version of CalculiX\n");
+      FORTRAN(stop,());
+    }
     
     NNEW(doubleglob,double,*nstep*13*nktet+3*nktet+4*nfaces+6*netet);
     
