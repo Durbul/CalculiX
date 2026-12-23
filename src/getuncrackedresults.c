@@ -447,6 +447,8 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
     
       if((loadcase>-1)&&((istep_global<1)||(istep_global>anz[0].l))){
 	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has invalid step number %" ITGFORMAT "; dataset skipped\n",i+1,istep_global);
+      }else if((loadcase>-1)&&(lcase[loadcase].ncomps<3)){
+	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has too few components; dataset skipped\n",i+1);
       }else if(loadcase>-1){
 	*nstep=max(*nstep,istep_global);
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
@@ -492,6 +494,8 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
     
       if((loadcase>-1)&&((istep_global<1)||(istep_global>anz[0].l))){
 	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has invalid step number %" ITGFORMAT "; dataset skipped\n",i+1,istep_global);
+      }else if((loadcase>-1)&&(lcase[loadcase].ncomps<6)){
+	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has too few components; dataset skipped\n",i+1);
       }else if(loadcase>-1){
 	*nstep=max(*nstep,istep_global);
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
@@ -540,6 +544,8 @@ void getuncrackedresults (char *masterfile,ITG **integerglobp,
     
       if((loadcase>-1)&&((istep_global<1)||(istep_global>anz[0].l))){
 	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has invalid step number %" ITGFORMAT "; dataset skipped\n",i+1,istep_global);
+      }else if((loadcase>-1)&&(lcase[loadcase].ncomps<3)){
+	printf(" *WARNING in getuncrackedresults.c: dataset %" ITGFORMAT " has too few components; dataset skipped\n",i+1);
       }else if(loadcase>-1){
 	*nstep=max(*nstep,istep_global);
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
