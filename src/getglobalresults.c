@@ -479,7 +479,7 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
 //	if( readfrdblock(loadcase, anz, node, lcase )==-1) 
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	{
-	    printf(" *ERROR in getglobalresults: Could not read data for Dataset:%" ITGFORMAT "\n", i+1); 
+	    printf(" *ERROR in getglobalresults: Could not read data for Dataset:%" ITGFORMAT "\n", loadcase+1); 
 	    FORTRAN(stop,());
 	}
 	
@@ -527,7 +527,7 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
 //	if( readfrdblock(loadcase, anz, node, lcase )==-1) 
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	{
-	    printf(" *ERROR in getglobalresults: Could not read data for Dataset:%" ITGFORMAT "\n", i+1); 
+	    printf(" *ERROR in getglobalresults: Could not read data for Dataset:%" ITGFORMAT "\n", loadcase+1); 
 	    FORTRAN(stop,());
 	}
 	
@@ -576,7 +576,7 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
 //	if( readfrdblock(loadcase, anz, node, lcase )==-1) 
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	{
-	    printf(" *ERROR in getglobalresults: Could not read data for Dataset:%" ITGFORMAT "\n", i+1); 
+	    printf(" *ERROR in getglobalresults: Could not read data for Dataset:%" ITGFORMAT "\n", loadcase+1); 
 	    FORTRAN(stop,());
 	}
 	
@@ -627,7 +627,7 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
     }else if(loadcase>-1){
 	if(!read_mode && readfrdblock(loadcase, anz, node, lcase )==-1) 
 	{
-	    printf(" *ERROR in getglobalresults: Could not read data for Dataset:%" ITGFORMAT "\n", i+1); 
+	    printf(" *ERROR in getglobalresults: Could not read data for Dataset:%" ITGFORMAT "\n", loadcase+1); 
 	    FORTRAN(stop,());
 	}
 	
