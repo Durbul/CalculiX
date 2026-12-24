@@ -26,7 +26,7 @@
 #include "CalculiX.h"
 #include "readfrd.h"
 
-void utempread (double *t1,ITG *istep,char *jobnamec)
+void utempread (double *t1,ITG *istep,char *jobnamec,ITG *nk)
 {
  
     char  datin[MAX_LINE_LENGTH],text[13]="            ";
@@ -114,6 +114,13 @@ void utempread (double *t1,ITG *istep,char *jobnamec)
     
 	for(i=0;i<anz[0].n;i++){
 	    nodenr=node[i].nr;
+
+	    /* t1 has nk entries: a node not in the model is an error */
+
+	    if(nodenr>*nk){
+		printf(" *ERROR in utempread: node %" ITGFORMAT " in the temperature frd-file\n does not exist in the model\n",nodenr);
+		FORTRAN(stop,());
+	    }
 	    t1[nodenr-1]=lcase[loadcase].dat[0][nodenr];
 	}
     }else{

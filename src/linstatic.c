@@ -154,7 +154,7 @@ void linstatic(double *co,ITG *nk,ITG **konp,ITG **ipkonp,char **lakonp,
   /* reading temperatures from frd-file */
   
   if((itempuser[0]==2)&&(itempuser[1]!=itempuser[2])) {
-    utempread(t1,&itempuser[2],jobnamec);
+    utempread(t1,&itempuser[2],jobnamec,nk);
   }      
 
   /* allocating fields for the actual external loading */

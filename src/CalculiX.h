@@ -5292,7 +5292,7 @@ void *u_malloc(size_t size,const char *file,const int line,const char *ptr_name)
 
 void *u_realloc(void* num,size_t size,const char *file,const int line,const char *ptr_name);
 
-void utempread(double *t1,ITG *istep,char *jobnamec);
+void utempread(double *t1,ITG *istep,char *jobnamec,ITG *nk);
 
 void FORTRAN(varsmooth,(double *aub,double *adl,
 			     double *sol,double *aux,ITG *irow,
