@@ -17535,6 +17535,155 @@ constraint functions $n$ is done using the logarithmic Barrier function:
 
 \subsubsection{Robust Design \label{sectionrobustdesign}}
 
+Due to manufacturing tolerances the geometry of a real part never exactly
+coincides with its nominal geometry. In a robust design the influence of these
+geometric deviations on the behavior of the structure (e.g. on its stresses or
+eigenfrequencies) is to be assessed and, if possible, minimized. Treating the
+position of each node on the surface of the structure as an independent random
+variable is neither physical (neighboring points on a machined surface are
+strongly correlated) nor feasible (the number of random variables would be
+huge). Therefore, the geometric deviations are described by a random field,
+which is represented by a small number of uncorrelated random variables
+multiplying deterministic shape vectors. Right now, a
+\htmlref{*ROBUST DESIGN}{robustdesign} step in CalculiX consists of the
+generation of these shape vectors only (hence the parameter RANDOM FIELD
+ONLY); the actual sampling and the assessment of the structural response is
+left to subsequent calculations.
+
+The user defines the nodes subject to geometric tolerances by means of the
+\htmlref{*GEOMETRIC TOLERANCES}{geometrictolerances} card. Only nodes on the
+external surface of the structure are taken into account: internal nodes are
+removed, and so are nodes which do not belong to at least one external face
+on which a sufficient number of nodes (e.g. 3 out of 4 nodes for a linear
+quadrilateral face, 5 out of 8 for a quadratic quadrilateral face) has
+tolerances assigned. The removed nodes are listed in file
+jobname\_WarnNodeDesignReject.nam, the remaining $n$ nodes are listed in the
+.dat file. In each of these nodes $i$ the outward normal $\boldsymbol{n}_i$ on
+the external surface is determined. The tolerance is assumed to act in this
+direction only, i.e. the deviated position of node $i$ is
+
+\begin{equation}
+  \boldsymbol{x}_i=\boldsymbol{x}^0_i+h_i \boldsymbol{n}_i,
+\end{equation}
+
+where $\boldsymbol{x}^0_i$ is the nominal position and $h_i$ is a normally
+distributed random variable with mean $\mu_i$ and standard deviation
+$\sigma_i$, both specified on the *GEOMETRIC TOLERANCES card.
+
+The correlation between the deviations in two nodes $i$ and $j$ is assumed to
+decay with their distance. The covariance matrix of the random variables
+$h_i$ is taken as
+
+\begin{equation}
+  \label{robustcovariance}
+  C_{ij}=\sigma_i \sigma_j \exp \left[ - \left( \frac{||\boldsymbol{x}^0_i-\boldsymbol{x}^0_j||}{L} \right)^2 \right],
+\end{equation}
+
+where $L$ is the correlation length defined by the
+\htmlref{*CORRELATION LENGTH}{correlationlength} card. Notice that
+$||\boldsymbol{x}^0_i-\boldsymbol{x}^0_j||$ is the Euclidean distance between
+the nodes and not the distance measured along the surface of the
+structure. Consequently, points on opposite sides of a thin wall are strongly
+correlated if the wall thickness is small compared to $L$. Entries for nodes
+which are more than $5L$ apart are neglected (for these nodes the exponential
+function is smaller than $e^{-25} \approx 10^{-11}$), which makes $\boldsymbol{C}$ a
+sparse symmetric matrix.
+
+The random field is represented by a truncated Karhunen-Lo\`eve expansion
+\cite{Ghanem}. To this end the eigenvalue problem
+
+\begin{equation}
+  \boldsymbol{C} \boldsymbol{\phi}_k = \lambda_k \boldsymbol{\phi}_k
+\end{equation}
+
+is solved for the largest eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge
+\lambda_m$ ($\boldsymbol{\phi}_k$ are normalized such that
+$\boldsymbol{\phi}_k^T \boldsymbol{\phi}_k=1$), leading to
+
+\begin{equation}
+  \label{robustkl}
+  h_i \approx \mu_i + \sum_{k=1}^m \sqrt{\lambda_k} \xi_k \phi_{ik},
+\end{equation}
+
+where $\xi_k$ are independent standard normal random variables (zero mean, unit
+standard deviation). The eigenvectors are calculated with ARPACK in shift-and-invert
+mode. Since $\boldsymbol{C}$ is positive semi-definite, its eigenvalues are
+bounded from above by the trace of $\boldsymbol{C}$, which is
+therefore taken as the shift; the eigenvalues closest to the shift are the largest
+ones.
+
+The variance of the random field summed over all nodes is $\sum_i \sigma_i^2 =
+\text{tr}(\boldsymbol{C}) = \sum_{k=1}^n \lambda_k$. The part of the variance captured
+by the first $m$ eigenvectors is called the global reliability:
+
+\begin{equation}
+  R_m=\frac{\sum_{k=1}^m \lambda_k}{\text{tr}(\boldsymbol{C})}.
+\end{equation}
+
+The number of eigenvectors $m$ is determined iteratively such that $R_m$
+exceeds the accuracy $R$ requested on the *ROBUST DESIGN card. Starting with
+$m=1$, the number of eigenvectors in the next iteration is estimated by
+
+\begin{equation}
+  m \leftarrow m + \frac{R-R_m}{\lambda_m / \text{tr}(\boldsymbol{C})}+1,
+\end{equation}
+
+i.e. by assuming that all eigenvalues still to be calculated are equal to the
+smallest one calculated so far. The global reliability does not ensure that the
+variance is represented equally well in every node. Therefore, also the local
+reliability
+
+\begin{equation}
+  r_i=\frac{\sum_{k=1}^m \lambda_k \phi_{ik}^2}{\sigma_i^2}
+\end{equation}
+
+is calculated, which is the part of the variance in node $i$ captured by
+Equation (\ref{robustkl}). Small correlation lengths lead to a slowly decaying
+eigenvalue spectrum and consequently to a large number of eigenvectors for a
+given accuracy. Notice that the eigenvectors are defined node-wise without
+any weighting with the area represented by each node, i.e. regions with a fine
+mesh carry a larger weight in the expansion than regions with a coarse mesh.
+
+If the parameter CONSTRAINED is used on the *GEOMETRIC TOLERANCES card, a
+smooth transition is enforced between the region with tolerances and the rest
+of the structure, which is considered to have no deviations. To this end, the
+nodes with tolerances which belong to an external face which only partially
+consists of nodes with tolerances are identified. These boundary nodes are
+denoted by the index $B$, all nodes with tolerances by the index $D$. The
+random field is conditioned on zero deviation in the boundary nodes, leading
+to the conditional covariance matrix
+
+\begin{equation}
+  \boldsymbol{C}^c = \boldsymbol{C}_{DD} - \boldsymbol{C}_{DB}
+  \boldsymbol{C}_{BB}^{-1} \boldsymbol{C}_{BD},
+\end{equation}
+
+which replaces $\boldsymbol{C}$ in the eigenvalue analysis. $\boldsymbol{C}_{DD}$ is
+the covariance matrix of Equation (\ref{robustcovariance}), $\boldsymbol{C}_{BB}$
+its submatrix for the boundary nodes and $\boldsymbol{C}_{DB}=\boldsymbol{C}_{BD}^T$ the
+submatrix linking all nodes with tolerances to the boundary nodes. The
+conditional variance vanishes in the boundary nodes and increases gradually
+towards the interior of the tolerance region over a distance of the order of
+the correlation length.
+
+The results of a *ROBUST DESIGN step are:
+
+\begin{itemize}
+\item In the .dat file: the nodes taken into account and, for each eigenvector
+  $k$, the eigenvalue $\lambda_k$ and the global reliability $R_k$.
+\item In the .frd file: the normals $\boldsymbol{n}_i$, the mean $\mu_i$ as a
+  scalar (MEAN) and as a vector $\mu_i \boldsymbol{n}_i$ (MEANVEC), each
+  eigenvector as a scalar $\phi_{ik}$ (RANDSCA) and as a vector $\phi_{ik}
+  \boldsymbol{n}_i$ (RANDVEC), with the eigenvalue $\lambda_k$ stored as the
+  time value of the data set, and the local reliability $r_i$ (LOCREL).
+\end{itemize}
+
+The mean value $\mu_i$ does not enter the covariance matrix and therefore does
+not influence the eigenvectors; it is only stored for use in subsequent
+calculations. A sample of the deviated geometry is obtained by drawing $m$
+independent standard normal values $\xi_k$ and evaluating Equation
+(\ref{robustkl}).
+
 \subsubsection{Green functions\label{greenfunctions}}
 
 With the \htmlref{*GREEN}{green} keyword card Green functions $X_j$
@@ -21165,7 +21314,9 @@ for high frequency geometric deviations such as very local dents. A large
 correlation length allows only for low frequency deviations, i.e. any
 deviations are rather smooth and extend over a larger area. A small
 correlation length will require a larger set of random field vectors to
-represent the geometric tolerances to a given accuracy.
+represent the geometric tolerances to a given accuracy. The correlation
+between two nodes decays with their distance $d$ like $\exp[-(d/L)^2]$, where
+$L$ is the correlation length (cf. Section \ref{sectionrobustdesign}).
 \bigskip
 
 First line:
@@ -25284,7 +25435,16 @@ parameter CONSTRAINED. TYPE=NORMAL specifies that the
 tolerances are normally distributed. Right now, this is the only distribution
 allowed. The CONSTRAINED parameter enforces a smooth
 transition between those parts in the structure for which tolerances were
-defined and the remaining parts. 
+defined and the remaining parts: the random field is conditioned on zero
+deviation at the boundary of the region with tolerances.
+
+The tolerances act in the direction of the local normal on the external
+surface. Only nodes on the external surface are taken into account. The
+standard deviation determines the covariance matrix and therefore the random
+field vectors; the mean value does not influence the random field vectors and
+is only stored in the .frd file (as MEAN and MEANVEC) for use in subsequent
+calculations. For details the user is referred to Section
+\ref{sectionrobustdesign}.
 
 \bigskip
 
@@ -28622,13 +28782,24 @@ Keyword type: step
 
 This procedure is used to perform a robust design analysis. It is used to
 create random fields based on correlation and geometric tolerance information
-provided by the user. The only parameter RANDOM FIELD ONLY is required.
+provided by the user. There is one parameter RANDOM FIELD ONLY. Right now,
+the generation of the random field is the only robust design analysis
+available, i.e. a *ROBUST DESIGN step always generates the random field only,
+whether the parameter is specified or not. At most one *ROBUST DESIGN step is
+allowed per input deck.
 
 The result of a robust design analysis is a set of eigenvectors (random
 fields) which represent the possible fluctuation of the geometry of the
 structure caused by the tolerances and up to a specified accuracy. Other
 keywords needed in a robust design analysis are \htmlref{*CORRELATION
   LENGTH}{correlationlength} and \htmlref{*GEOMETRIC TOLERANCES}{geometrictolerances}.
+
+The requested accuracy is the global reliability, i.e. the part of the total
+variance of the geometric deviations represented by the calculated
+eigenvectors. The eigenvalues and the global reliability are stored in the
+.dat file, the eigenvectors, the mean and the local reliability in the .frd
+file. For details the user is referred to Section
+\ref{sectionrobustdesign}.
 \bigskip
 
 First line:
@@ -39759,12 +39930,11 @@ jmax(2) &              maximum number of CFD increments \\
                  &  if $1 \le physcon(9) < 2$: k-$\epsilon$ Model  \\
                  &  if $2 \le physcon(9) < 3$: q-$\omega$ Model \\
                  &  if $3 \le physcon(9) < 4$: SST Model \\
-      physcon(11) & number of eigenvectors used in the creation of a
-                    random field \\
-      physcon(12) & standard deviation used in the creation of a random
-      field \\
-      physcon(13) & correlation length used in the creation of a random
-      field \\
+      physcon(11) & requested accuracy (global reliability) of the random
+                    field (*ROBUST DESIGN) \\
+      physcon(12) & correlation length of the random field (*CORRELATION
+                    LENGTH) \\
+      physcon(13) & not used \\
       physcon(14) & shock smoothing coefficient (CFD method)\\
 \hline
 \multicolumn{2}{|p{12cm}|}{COMPUTATIONAL FLUID DYNAMICS}  \\
@@ -40028,6 +40198,9 @@ flow over a two-dimensional compression corner. \textit{NASA TR R-385 Report}
 
 \bibitem{George} George, P.-L. and Borouchaki, H., \textit{ Triangulation de
     Delaunay et maillage}. Hermes, Paris (1997). 
+
+\bibitem{Ghanem} Ghanem, R.G. and Spanos, P.D., \textit{ Stochastic Finite
+    Elements: A Spectral Approach}. Springer, New York (1991).
 
 \bibitem{Greitzer} Greitzer, E.M., Tan, C.S. and Graf, M.B., \textit{ Internal
 Flow}. Cambridge University, Cambridge, UK (2004). 
