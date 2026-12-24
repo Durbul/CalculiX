@@ -983,8 +983,13 @@ c
         radiate_flag=.true.
 !     
       elseif(textpart(1)(1:12).eq.'*RANDOMFIELD') then
-        call randomfields(inpc,textpart,istep,istat,n,iline,
-     &       ipol,inl,ipoinp,inp,ipoinpc,nener,physcon,ier)        
+        write(*,*) '*ERROR reading *RANDOM FIELD:'
+        write(*,*) '       this keyword is no longer supported;'
+        write(*,*) '       use *ROBUST DESIGN together with'
+        write(*,*) '       *CORRELATION LENGTH and'
+        write(*,*) '       *GEOMETRIC TOLERANCES instead'
+        call inputerror(inpc,ipoinpc,iline,
+     &       "*RANDOM FIELD%",ier)
 !     
       elseif(textpart(1)(1:14).eq.'*RATEDEPENDENT') then
         call ratedependents(inpc,textpart,nelcon,nmat,ntmat_,
