@@ -207,6 +207,15 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
 	printf(" *ERROR in getglobalresults: there are either no nodes or\n no elements or neither nodes nor elements in the master frd-file\n");
 	FORTRAN(stop,());
     }
+
+    /* checking that the sizes of the element fields (the largest are
+       inodfa and planfa with 16*22*ne entries) fit into a 32-bit ITG */
+
+    if((sizeof(ITG)==4)&&(352.*ne>MAX_INTEGER)){
+      printf(" *ERROR in getglobalresults: the master frd-file is too large\n");
+      printf("        It looks like you may need the i8 (integer*8) version of CalculiX\n");
+      FORTRAN(stop,());
+    }
     
     /* storing the topology */
     
@@ -428,6 +437,14 @@ void getglobalresults (char *masterfile,ITG **integerglobp,double **doubleglobp,
     
     /* loading the step data : NDTEMP (1 variable), DISP (3 variables) and
        STRESS (6 variables), if present */
+    
+    /* checking that the size of doubleglob fits into a 32-bit ITG */
+
+    if((sizeof(ITG)==4)&&(16.*nktet+4.*nfaces+6.*netet>MAX_INTEGER)){
+      printf(" *ERROR in getglobalresults: the master frd-file is too large\n");
+      printf("        It looks like you may need the i8 (integer*8) version of CalculiX\n");
+      FORTRAN(stop,());
+    }
     
     NNEW(field,double,13*nktet);
     
