@@ -392,8 +392,16 @@ c                    t1(k)=temperature
      &             "*INITIAL CONDITIONS%",ier)
               return
             endif
+            if(l.lt.1) then
+              write(*,*)
+     &             '*ERROR reading *INITIAL CONDITIONS: element ',l
+              write(*,*)'        does not exist '
+              call inputerror(inpc,ipoinpc,iline,
+     &             "*INITIAL CONDITIONS%",ier)
+              return
+            endif
             if(l.gt.ne) then
-              write(*,*) 
+              write(*,*)
      &             '*WARNING reading *INITIAL CONDITIONS: element ',l
               write(*,*)'          exceeds the largest defined ',
      &             'element number'
@@ -401,6 +409,14 @@ c                    t1(k)=temperature
             endif
             read(textpart(2)(1:10),'(i10)',iostat=istat) k
             if(istat.eq.0) then
+              if((k.lt.1).or.(k.gt.mi(1))) then
+                write(*,*)
+     &               '*ERROR reading *INITIAL CONDITIONS: int.point ',k
+                write(*,*)'        does not exist '
+                call inputerror(inpc,ipoinpc,iline,
+     &               "*INITIAL CONDITIONS%",ier)
+                return
+              endif
               do j=1,6
                 prestr(j,k,l)=beta(j)
               enddo
@@ -985,6 +1001,15 @@ c     endif
               endif
               read(textpart(2)(1:10),'(i10)',iostat=istat) k
               if(istat.eq.0) then
+                if((k.lt.1).or.(k.gt.mi(1))) then
+                  write(*,*)
+     &                 '*ERROR reading *INITIAL CONDITIONS: int.point ',
+     &                 k
+                  write(*,*)'        does not exist '
+                  call inputerror(inpc,ipoinpc,iline,
+     &                 "*INITIAL CONDITIONS%",ier)
+                  return
+                endif
                 do j=1,ntot
                   xstate(j,k,l)=beta(j)
                 enddo
