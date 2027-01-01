@@ -2587,6 +2587,16 @@ c            nmpc_=nmpc_+3
                 call inputerror(inpc,ipoinpc,iline,
      &               "*TIME POINTS%",ier)
                 exit
+!
+!             namtot_+2+INT((tpmax-tpmin)/tpinc) must fit into an
+!             integer
+!
+              elseif(.not.((tpmax-tpmin)/tpinc.le.
+     &               dble(huge(namtot_))-dble(namtot_+2))) then
+                write(*,*) '*ERROR in allocation: too many time points'
+                call inputerror(inpc,ipoinpc,iline,
+     &               "*TIME POINTS%",ier)
+                exit
               else
                 namtot_=namtot_+2+INT((tpmax-tpmin)/tpinc)
               endif

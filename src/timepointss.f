@@ -141,14 +141,20 @@ c      endif
      &              "*TIME POINTS%",ier)
                return
             endif
-!            
-            nttp=INT((tpmax-tpmin)/tpinc)
-!            
-            if(namtot+2+nttp.gt.namtot_) then
+!
+!           the generated time points must fit into the remaining
+!           space of amta; checked before the conversion to integer
+!           to avoid a potential overflow
+!
+            if(.not.((tpmax-tpmin)/tpinc.le.
+     &           dble(namtot_-namtot-2))) then
                write(*,*) '*ERROR in timepoints: increase namtot_'
                ier=1
                return
             endif
+!
+            nttp=INT((tpmax-tpmin)/tpinc)
+!
             amta(1,namtot+1)=tpmin
             do i=1,nttp
                amta(1,namtot+1+i)=tpmin+(i*tpinc)
